@@ -1,0 +1,184 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+enum JobStatus {
+  PENDING
+  SCHEDULED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+  ROLLED_BACK
+}
+
+enum JobItemStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  SKIPPED
+  ROLLED_BACK
+}
+
+enum JobType {
+  PRICE_UPDATE
+  TAG_UPDATE
+  STATUS_UPDATE
+  INVENTORY_UPDATE
+  TEXT_REPLACE
+  METAFIELD_UPDATE
+  CUSTOM
+}
+
+model BatchJob {
+  id              String         @id @default(uuid())
+  shop            String         // Domain of the store (e.g. store.myshopify.com)
+  name            String         // Friendly label (e.g. "Increase winter prices by 10%")
+  jobType         JobType
+  status          JobStatus      @default(PENDING)
+  totalItems      Int            @default(0)
+  processedItems  Int            @default(0)
+  failedItems     Int            @default(0)
+  
+  // JSON payload storing user configuration / actions to perform
+  // e.g. { action: "increase_percent", value: 10, roundTo: 0.99 }
+  config          Json?
+
+  // Filter criteria used to select products for audit or recreation
+  filters         Json?
+
+  // Tracking errors if the entire batch crashes
+  errorMessage    String?
+
+  // Scheduled execution & auto-revert (flash sales / price resets)
+  scheduledAt     DateTime?      // When the job is scheduled to run
+  autoRevertAt    DateTime?      // When the job should automatically revert back
+  revertedAt      DateTime?      // When the auto-revert completed
+
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  items           BatchJobItem[]
+
+  @@index([shop, status])
+  @@index([shop, createdAt])
+}
+
+model BatchJobItem {
+  id           String        @id @default(uuid())
+  batchJobId   String
+  batchJob     BatchJob      @relation(fields: [batchJobId], references: [id], onDelete: Cascade)
+  
+  // Target Shopify resource details
+  resourceType String        @default("Product") // "Product" or "ProductVariant"
+  resourceId   String        // e.g. "gid://shopify/Product/123456789"
+  resourceTitle String?      // Cached title for clear merchant UI reporting
+
+  status       JobItemStatus @default(PENDING)
+  errorMessage String?
+
+  // Snapshots for rollback / audit log
+  // previousState: snapshot of values before modification (price, tags, status, etc.)
+  // newState: the applied values
+  previousState Json?
+  newState      Json?
+
+  processedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([batchJobId, status])
+  @@index([resourceId])
+}
+
+enum SubscriptionTier {
+  FREE
+  PRO
+  PLUS
+}
+
+model StoreSubscription {
+  id               String           @id @default(uuid())
+  shop             String           @unique
+  tier             SubscriptionTier @default(FREE)
+  chargeId         String?          // Shopify AppSubscription GID
+  active           Boolean          @default(true)
+
+  // Usage tracking for monthly job quotas
+  monthlyJobsCount Int              @default(0)
+  billingPeriodEnd DateTime?
+
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([shop, tier])
+}
+
+model SavedFilterPreset {
+  id         String   @id @default(uuid())
+  shop       String
+  name       String
+  conditions Json     // Array of { field, operator, value }
+  query      String   // Compiled Shopify GraphQL product search query
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([shop, createdAt])
+}
+
+model AutomationRule {
+  id                String    @id @default(uuid())
+  shop              String
+  name              String
+  enabled           Boolean   @default(true)
+  trigger           String    @default("PRODUCT_UPDATE") // "PRODUCT_UPDATE" | "RECURRING"
+  scheduleInterval  String?   // "HOURLY" | "DAILY" | "WEEKLY"
+  nextRunAt         DateTime?
+  conditionField    String    // "totalInventory" | "IS_ON_SALE" | "status"
+  conditionOperator String    // "LT" | "LTE" | "GT" | "GTE" | "EQUALS"
+  conditionValue    String?
+  actionType        String    // "ADD_TAG" | "REMOVE_TAG" | "SET_STATUS"
+  actionValue       String
+  executionsCount   Int       @default(0)
+  lastTriggeredAt   DateTime?
+
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([shop, enabled])
+  @@index([enabled, trigger, nextRunAt])
+}
