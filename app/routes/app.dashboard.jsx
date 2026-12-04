@@ -9,7 +9,6 @@ import {
   ClockIcon,
   BoltIcon,
   RocketIcon,
-  PlayIcon,
   DocumentIcon,
 } from "../components/Icons";
 

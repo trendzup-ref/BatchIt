@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "4504ac54907df7f5a4db15e34cc34ba0"
-application_url = "https://example.com"
+application_url = "https://batch-it-two.vercel.app"
 embedded = true
 name = "BatchIt"
 
@@ -87,8 +87,7 @@ api_version = "2026-10"
   query_filter = "product.status:'ACTIVE'"
 
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [ "https://batch-it-two.vercel.app" ]
 
 [build]
-include_config_on_deploy = true
 automatically_update_urls_on_dev = true
