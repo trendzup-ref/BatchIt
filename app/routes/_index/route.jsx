@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { redirect, Form, useActionData, useLoaderData, useNavigation } from "react-router";
+import { redirect, Form, Link, useActionData, useLoaderData, useNavigation } from "react-router";
 import { login } from "../../shopify.server";
 import { loginErrorMessage } from "./error.server";
 import styles from "./styles.module.css";
@@ -103,6 +103,12 @@ export default function IndexLandingPage() {
               and weekly schedules.
             </p>
           </div>
+        </div>
+
+        <div style={{ textAlign: "center", fontSize: "13px", color: "#6d7175" }}>
+          <Link to="/privacy" style={{ color: "#6d7175", textDecoration: "underline" }}>
+            Privacy Policy
+          </Link>
         </div>
       </div>
     </div>
