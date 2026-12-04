@@ -41,7 +41,6 @@ export default function IndexLandingPage() {
     <div className={styles.index}>
       <div className={styles.container}>
         <div className={styles.heroCard}>
-          <div className={styles.badge}>Shopify App</div>
           <h1 className={styles.heading}>BatchIt</h1>
           <p className={styles.tagline}>
             Search, filter, bulk-edit, schedule flash sales, and automate your Shopify product
@@ -74,7 +73,7 @@ export default function IndexLandingPage() {
                   <span className={styles.errorText}>{errors.shop}</span>
                 ) : (
                   <span className={styles.hintText}>
-                    Example: <code>my-store.myshopify.com</code>
+
                   </span>
                 )}
               </div>
