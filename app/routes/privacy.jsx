@@ -30,35 +30,6 @@ export default function PrivacyPolicyPage() {
           boxShadow: "0 10px 30px rgba(0, 0, 0, 0.05)",
         }}
       >
-        <div style={{ marginBottom: "1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-          <span
-            style={{
-              display: "inline-block",
-              padding: "4px 12px",
-              borderRadius: "999px",
-              background: "#e3f5ed",
-              color: "#006e52",
-              fontSize: "12px",
-              fontWeight: "700",
-              letterSpacing: "0.04em",
-              textTransform: "uppercase",
-            }}
-          >
-            BatchIt Legal
-          </span>
-          <Link
-            to="/"
-            style={{
-              fontSize: "13px",
-              fontWeight: "600",
-              color: "#008060",
-              textDecoration: "none",
-            }}
-          >
-            ← Back to BatchIt
-          </Link>
-        </div>
-
         <h1 style={{ margin: "0 0 0.5rem 0", fontSize: "2rem", fontWeight: "800", color: "#202223" }}>
           Privacy Policy
         </h1>
