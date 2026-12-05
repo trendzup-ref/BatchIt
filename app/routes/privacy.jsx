@@ -1,5 +1,3 @@
-import { Link } from "react-router";
-
 export const meta = () => [
   { title: "Privacy Policy — BatchIt" },
   { name: "description", content: "Privacy Policy for the BatchIt Shopify app." },
